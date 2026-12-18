@@ -1,11 +1,12 @@
 import frappe
+from frappe import _
 
 
 def execute(filters=None):
 	columns = [
-		{"label": "Warehouse", "fieldname": "warehouse_name", "fieldtype": "Data", "width": 250},
+		{"label": _("Warehouse"), "fieldname": "warehouse_name", "fieldtype": "Data", "width": 250},
 		{
-			"label": "Available Quantity",
+			"label": _("Available Quantity"),
 			"fieldname": "available_quantity",
 			"fieldtype": "Float",
 			"width": 180,
