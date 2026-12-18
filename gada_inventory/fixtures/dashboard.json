@@ -1,0 +1,30 @@
+[
+ {
+  "cards": [],
+  "chart_options": null,
+  "charts": [
+   {
+    "chart": "Gada Items by Category",
+    "parent": "Inventory Management Dashboard",
+    "parentfield": "charts",
+    "parenttype": "Dashboard",
+    "width": "Half"
+   },
+   {
+    "chart": "Gada Stock by Warehouse",
+    "parent": "Inventory Management Dashboard",
+    "parentfield": "charts",
+    "parenttype": "Dashboard",
+    "width": "Half"
+   }
+  ],
+  "dashboard_name": "Inventory Management Dashboard",
+  "docstatus": 0,
+  "doctype": "Dashboard",
+  "is_default": 0,
+  "is_standard": 0,
+  "modified": "2026-12-16 17:26:23.371160",
+  "module": null,
+  "name": "Inventory Management Dashboard"
+ }
+]

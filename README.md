@@ -1,41 +1,63 @@
-### Gada Inventory
+# Gada Inventory
 
-Custom inventory management application for Gada Electronics to manage products, stock movements, warehouses, and inventory valuation.
+A custom inventory management application built on the Frappe Framework v15 for Gada Electronics.
 
-### Installation
+## Features
 
-You can install this app using the [bench](https://github.com/frappe/bench) CLI:
+- Item and warehouse management
+- Stock In, Stock Out, and Stock Transfer
+- Moving Average inventory valuation
+- Negative stock quantity and value prevention
+- Stock balances by item and warehouse
+- Inventory dashboard and stock reports
+- Conservative safeguards for cancellation of older stock movements
+
+## Technology
+
+- Frappe Framework v15
+- Python
+- MariaDB
+- JavaScript
+
+## Valuation
+
+The application maintains a moving average valuation rate. Stock In adds purchase quantity and value. Stock Out and Stock Transfer use the current average valuation rate.
+
+Average valuation rate = Stock Value / Available Quantity.
+
+## Cancellation limitation
+
+The application blocks cancellation of an older stock movement when a later submitted movement touches the same item and warehouse. This is a conservative safeguard, not a full stock-ledger replay or accounting reconciliation system.
+
+## Installation
+
+Requires an existing Frappe v15 bench.
 
 ```bash
-cd $PATH_TO_YOUR_BENCH
-bench get-app $URL_OF_THIS_REPO --branch develop
-bench install-app gada_inventory
+bench get-app REPOSITORY_URL
+bench --site YOUR_SITE_NAME install-app gada_inventory
+bench --site YOUR_SITE_NAME migrate
 ```
 
-### Contributing
-
-This app uses `pre-commit` for code formatting and linting. Please [install pre-commit](https://pre-commit.com/#installation) and enable it for this repository:
+## Tests
 
 ```bash
-cd apps/gada_inventory
-pre-commit install
+bench --site YOUR_SITE_NAME run-tests --app gada_inventory
 ```
 
-Pre-commit is configured to use the following tools for checking and formatting your code:
+The included tests cover Stock Entry validation. They do not replace integration tests for stock valuation, transfers, concurrent transactions, or cancellation history.
 
-- ruff
-- eslint
-- prettier
-- pyupgrade
+## Main code locations
 
-### CI
+- `gada_inventory/doctype/stock_entry/`: Stock Entry validation
+- `gada_inventory/stock/`: Stock movement, valuation, and cancellation logic
+- `gada_inventory/gada_inventory/report/`: Warehouse-wise Script Report
+- `gada_inventory/fixtures/`: Custom DocTypes, dashboard, charts, and report configuration
 
-This app can use GitHub Actions for CI. The following workflows are configured:
+## Permissions
 
-- CI: Installs this app and runs unit tests on every push to `develop` branch.
-- Linters: Runs [Frappe Semgrep Rules](https://github.com/frappe/semgrep-rules) and [pip-audit](https://pypi.org/project/pip-audit/) on every pull request.
+The default Stock Entry permissions are configured for System Manager. Review roles before multi-user production deployment.
 
+## License
 
-### License
-
-mit
+MIT

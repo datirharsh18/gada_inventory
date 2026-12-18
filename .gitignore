@@ -5,3 +5,16 @@
 tags
 node_modules
 __pycache__
+.env
+.env.*
+!.env.example
+.venv
+venv
+.pytest_cache
+.coverage
+htmlcov
+*.log
+*.sql
+*.sql.gz
+*.tar
+*.tar.gz
