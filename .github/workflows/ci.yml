@@ -82,6 +82,8 @@ jobs:
       - name: Setup
         run: |
           pip install frappe-bench
+          printf '%s\n' '[client]' 'skip-ssl' > "$HOME/.my.cnf"
+          chmod 600 "$HOME/.my.cnf"
           bench init --frappe-branch version-15 --skip-redis-config-generation --skip-assets --python "$(which python)" ~/frappe-bench
           mariadb --skip-ssl --host 127.0.0.1 --port 3306 -u root -proot -e "SET GLOBAL character_set_server = 'utf8mb4'"
           mariadb --skip-ssl --host 127.0.0.1 --port 3306 -u root -proot -e "SET GLOBAL collation_server = 'utf8mb4_unicode_ci'"
