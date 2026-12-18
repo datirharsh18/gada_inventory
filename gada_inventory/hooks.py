@@ -254,37 +254,41 @@ app_license = "mit"
 # ignore_translatable_strings_from = []
 
 fixtures = [
-    {
-        "dt": "DocType",
-        "filters": [
-            ["module", "=", "Gada Inventory"],
-            ["custom", "=", 1],
-        ],
-    },
-    {
-        "dt": "Dashboard Chart",
-        "filters": [
-            ["name", "in", [
-                "Gada Stock by Warehouse",
-                "Gada Items by Category",
-            ]],
-        ],
-    },
-    {
-        "dt": "Dashboard",
-        "filters": [["name", "=", "Inventory Management Dashboard"]],
-    },
-    {
-        "dt": "Report",
-        "filters": [["name", "=", "Gada Stock Balance Report"]],
-    },
+	{
+		"dt": "DocType",
+		"filters": [
+			["module", "=", "Gada Inventory"],
+			["custom", "=", 1],
+		],
+	},
+	{
+		"dt": "Dashboard Chart",
+		"filters": [
+			[
+				"name",
+				"in",
+				[
+					"Gada Stock by Warehouse",
+					"Gada Items by Category",
+				],
+			],
+		],
+	},
+	{
+		"dt": "Dashboard",
+		"filters": [["name", "=", "Inventory Management Dashboard"]],
+	},
+	{
+		"dt": "Report",
+		"filters": [["name", "=", "Gada Stock Balance Report"]],
+	},
 ]
 doc_events = {
-    "Stock Entry": {
-        "validate": "gada_inventory.stock.stock_entry.validate_stock_entry",
-        "on_submit": "gada_inventory.stock.stock_entry.on_submit_stock_entry",
-        "on_cancel": "gada_inventory.stock.stock_entry.on_cancel_stock_entry",
-    }
+	"Stock Entry": {
+		"validate": "gada_inventory.stock.stock_entry.validate_stock_entry",
+		"on_submit": "gada_inventory.stock.stock_entry.on_submit_stock_entry",
+		"on_cancel": "gada_inventory.stock.stock_entry.on_cancel_stock_entry",
+	}
 }
 
 after_migrate = "gada_inventory.stock.stock_entry.ensure_stock_balance_unique_index"
