@@ -1,23 +1,20 @@
 import frappe
+from frappe import _
 
 
 def execute(filters=None):
-    columns = [
-        {
-            "label": "Warehouse",
-            "fieldname": "warehouse_name",
-            "fieldtype": "Data",
-            "width": 250
-        },
-        {
-            "label": "Available Quantity",
-            "fieldname": "available_quantity",
-            "fieldtype": "Float",
-            "width": 180
-        }
-    ]
+	columns = [
+		{"label": _("Warehouse"), "fieldname": "warehouse_name", "fieldtype": "Data", "width": 250},
+		{
+			"label": _("Available Quantity"),
+			"fieldname": "available_quantity",
+			"fieldtype": "Float",
+			"width": 180,
+		},
+	]
 
-    data = frappe.db.sql("""
+	data = frappe.db.sql(
+		"""
         SELECT
             COALESCE(w.warehouse_name, sb.warehouse) AS warehouse_name,
             SUM(sb.available_quantity) AS available_quantity
@@ -26,6 +23,8 @@ def execute(filters=None):
             ON w.name = sb.warehouse
         GROUP BY sb.warehouse, w.warehouse_name
         ORDER BY warehouse_name
-    """, as_dict=True)
+    """,
+		as_dict=True,
+	)
 
-    return columns, data
+	return columns, data
