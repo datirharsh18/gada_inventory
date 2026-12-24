@@ -53,17 +53,10 @@ def get_columns():
 
 
 def get_data(filters):
-	conditions = []
-	values = {}
-
-	if filters.get("warehouse"):
-		conditions.append("w.name = %(warehouse)s")
-		values["warehouse"] = filters["warehouse"]
-
-	where_clause = f"WHERE {' AND '.join(conditions)}" if conditions else ""
+	values = {"warehouse": filters.get("warehouse") or ""}
 
 	return frappe.db.sql(
-		f"""
+		"""
 		SELECT
 			w.name AS warehouse,
 			w.warehouse_name,
@@ -73,7 +66,7 @@ def get_data(filters):
 			COALESCE(SUM(sb.stock_value), 0) AS total_stock_value
 		FROM `tabWarehouse` w
 		LEFT JOIN `tabStock Balance` sb ON sb.warehouse = w.name
-		{where_clause}
+		WHERE (%(warehouse)s = '' OR w.name = %(warehouse)s)
 		GROUP BY w.name, w.warehouse_name, w.warehouse_type
 		ORDER BY total_stock_value DESC, w.name ASC
 		""",
