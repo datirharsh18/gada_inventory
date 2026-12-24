@@ -1,0 +1,38 @@
+{
+ "cards": [
+  {
+   "card": "Total Items"
+  },
+  {
+   "card": "Total Warehouses"
+  },
+  {
+   "card": "Total Stock Quantity"
+  },
+  {
+   "card": "Total Stock Value"
+  }
+ ],
+ "charts": [
+  {
+   "chart": "Stock by Warehouse",
+   "width": "Half"
+  },
+  {
+   "chart": "Items by Category",
+   "width": "Half"
+  }
+ ],
+ "creation": "2026-12-24 15:30:00.000000",
+ "dashboard_name": "Inventory Management Dashboard",
+ "docstatus": 0,
+ "doctype": "Dashboard",
+ "idx": 0,
+ "is_default": 0,
+ "is_standard": 1,
+ "modified": "2026-12-24 15:30:00.000000",
+ "modified_by": "Administrator",
+ "module": "Gada Inventory",
+ "name": "Inventory Management Dashboard",
+ "owner": "Administrator"
+}
