@@ -1,63 +1,33 @@
 # Gada Inventory
 
-A custom inventory management application built on the Frappe Framework v15 for Gada Electronics.
+Simple Electronics Inventory Management System built from scratch on the **Frappe Framework `develop` branch** (`17.0.0-dev`).
 
-## Features
+## Main DocTypes
 
-- Item and warehouse management
-- Stock In, Stock Out, and Stock Transfer
-- Moving Average inventory valuation
-- Negative stock quantity and value prevention
-- Stock balances by item and warehouse
-- Inventory dashboard and stock reports
-- Conservative safeguards for cancellation of older stock movements
+1. **Item** — Product master (`item_code`, `item_name`, `item_category`, `brand`, `model_number`, pricing, UOM, `minimum_stock_level`, `is_active`).
+2. **Warehouse** — Storage locations and showrooms (`warehouse_code`, `warehouse_name`, `location`, `warehouse_type`, manager, contact info, `is_active`).
+3. **Stock Entry** — Submittable transactions supporting `Stock In`, `Stock Out`, and `Transfer` with:
+   - Required field validation
+   - Automatic `Stock Balance` updates (weighted-average valuation)
+   - Negative stock prevention (on save and with row lock on submit)
+   - Safe cancellation reversal
+   - Duplicate stock update prevention (`stock_updated` guard)
+4. **Stock Balance** — One balance record per `(item, warehouse)` combination, tracking `available_quantity`, `valuation_rate`, `stock_value`, and `last_updated`.
 
-## Technology
+## Reports
 
-- Frappe Framework v15
-- Python
-- MariaDB
-- JavaScript
+- **Stock Summary by Warehouse**
+- **Item-wise Stock Report**
+- **Low Stock Report**
 
-## Valuation
+## Dashboard
 
-The application maintains a moving average valuation rate. Stock In adds purchase quantity and value. Stock Out and Stock Transfer use the current average valuation rate.
+**Inventory Management Dashboard**:
+- Number Cards: `Total Items`, `Total Warehouses`, `Total Stock Quantity`, `Total Stock Value`
+- Charts: `Stock by Warehouse`, `Items by Category`
 
-Average valuation rate = Stock Value / Available Quantity.
-
-## Cancellation limitation
-
-The application blocks cancellation of an older stock movement when a later submitted movement touches the same item and warehouse. This is a conservative safeguard, not a full stock-ledger replay or accounting reconciliation system.
-
-## Installation
-
-Requires an existing Frappe v15 bench.
+## Running Tests
 
 ```bash
-bench get-app REPOSITORY_URL
-bench --site YOUR_SITE_NAME install-app gada_inventory
-bench --site YOUR_SITE_NAME migrate
+bench --site gada-inventory.localhost run-tests --app gada_inventory
 ```
-
-## Tests
-
-```bash
-bench --site YOUR_SITE_NAME run-tests --app gada_inventory
-```
-
-The included tests cover Stock Entry validation. They do not replace integration tests for stock valuation, transfers, concurrent transactions, or cancellation history.
-
-## Main code locations
-
-- `gada_inventory/doctype/stock_entry/`: Stock Entry validation
-- `gada_inventory/stock/`: Stock movement, valuation, and cancellation logic
-- `gada_inventory/gada_inventory/report/`: Warehouse-wise Script Report
-- `gada_inventory/fixtures/`: Custom DocTypes, dashboard, charts, and report configuration
-
-## Permissions
-
-The default Stock Entry permissions are configured for System Manager. Review roles before multi-user production deployment.
-
-## License
-
-MIT
