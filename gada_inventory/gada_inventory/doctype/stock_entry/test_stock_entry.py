@@ -164,7 +164,9 @@ class TestStockEntry(IntegrationTestCase):
 		self.assertEqual(flt(target.stock_value), 3600)
 
 	def test_cancellation_reverses_stock_and_blocks_negative(self):
-		stock_in = self.make_stock_entry("Stock In", 10, target_warehouse=self.wh_main.name, purchase_rate=1000)
+		stock_in = self.make_stock_entry(
+			"Stock In", 10, target_warehouse=self.wh_main.name, purchase_rate=1000
+		)
 		stock_out = self.make_stock_entry("Stock Out", 4, source_warehouse=self.wh_main.name)
 
 		# Cannot cancel the Stock In while 4 units are already issued out.
