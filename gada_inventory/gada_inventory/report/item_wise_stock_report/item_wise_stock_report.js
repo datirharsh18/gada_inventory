@@ -10,7 +10,8 @@ frappe.query_reports["Item-wise Stock Report"] = {
 			fieldname: "item_category",
 			label: __("Item Category"),
 			fieldtype: "Select",
-			options: "\nSmartphones\nLaptops\nTelevisions\nHome Appliances\nAudio\nAccessories\nOther",
+			options:
+				"\nSmartphones\nLaptops\nTelevisions\nHome Appliances\nAudio\nAccessories\nOther",
 		},
 		{
 			fieldname: "warehouse",
