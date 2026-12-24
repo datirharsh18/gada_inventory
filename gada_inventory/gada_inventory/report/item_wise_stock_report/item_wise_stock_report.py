@@ -65,25 +65,14 @@ def get_columns():
 
 
 def get_data(filters):
-	conditions = []
-	values = {}
-
-	if filters.get("item"):
-		conditions.append("sb.item = %(item)s")
-		values["item"] = filters["item"]
-
-	if filters.get("item_category"):
-		conditions.append("i.item_category = %(item_category)s")
-		values["item_category"] = filters["item_category"]
-
-	if filters.get("warehouse"):
-		conditions.append("sb.warehouse = %(warehouse)s")
-		values["warehouse"] = filters["warehouse"]
-
-	where_clause = f"WHERE {' AND '.join(conditions)}" if conditions else ""
+	values = {
+		"item": filters.get("item") or "",
+		"item_category": filters.get("item_category") or "",
+		"warehouse": filters.get("warehouse") or "",
+	}
 
 	return frappe.db.sql(
-		f"""
+		"""
 		SELECT
 			sb.item,
 			i.item_name,
@@ -95,7 +84,9 @@ def get_data(filters):
 			sb.last_updated
 		FROM `tabStock Balance` sb
 		INNER JOIN `tabItem` i ON i.name = sb.item
-		{where_clause}
+		WHERE (%(item)s = '' OR sb.item = %(item)s)
+			AND (%(item_category)s = '' OR i.item_category = %(item_category)s)
+			AND (%(warehouse)s = '' OR sb.warehouse = %(warehouse)s)
 		ORDER BY i.item_name ASC, sb.warehouse ASC
 		""",
 		values,

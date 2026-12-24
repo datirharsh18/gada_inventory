@@ -65,43 +65,57 @@ def get_columns():
 
 
 def get_data(filters):
-	conditions = ["i.is_active = 1", "i.minimum_stock_level > 0"]
-	values = {}
+	warehouse = filters.get("warehouse") or ""
+	values = {
+		"item_category": filters.get("item_category") or "",
+		"warehouse": warehouse,
+	}
 
-	if filters.get("item_category"):
-		conditions.append("i.item_category = %(item_category)s")
-		values["item_category"] = filters["item_category"]
-
-	warehouse = filters.get("warehouse")
 	if warehouse:
-		values["warehouse"] = warehouse
-		join_sql = "LEFT JOIN `tabStock Balance` sb ON sb.item = i.name AND sb.warehouse = %(warehouse)s"
-		warehouse_select = "%(warehouse)s AS warehouse"
+		rows = frappe.db.sql(
+			"""
+			SELECT
+				i.name AS item,
+				i.item_name,
+				i.item_category,
+				%(warehouse)s AS warehouse,
+				i.minimum_stock_level,
+				COALESCE(SUM(sb.available_quantity), 0) AS available_quantity
+			FROM `tabItem` i
+			LEFT JOIN `tabStock Balance` sb
+				ON sb.item = i.name AND sb.warehouse = %(warehouse)s
+			WHERE i.is_active = 1
+				AND i.minimum_stock_level > 0
+				AND (%(item_category)s = '' OR i.item_category = %(item_category)s)
+			GROUP BY i.name, i.item_name, i.item_category, i.minimum_stock_level
+			HAVING available_quantity <= i.minimum_stock_level
+			ORDER BY available_quantity ASC, i.item_name ASC
+			""",
+			values,
+			as_dict=True,
+		)
 	else:
-		join_sql = "LEFT JOIN `tabStock Balance` sb ON sb.item = i.name"
-		warehouse_select = "'All Warehouses' AS warehouse"
-
-	where_clause = " AND ".join(conditions)
-
-	rows = frappe.db.sql(
-		f"""
-		SELECT
-			i.name AS item,
-			i.item_name,
-			i.item_category,
-			{warehouse_select},
-			i.minimum_stock_level,
-			COALESCE(SUM(sb.available_quantity), 0) AS available_quantity
-		FROM `tabItem` i
-		{join_sql}
-		WHERE {where_clause}
-		GROUP BY i.name, i.item_name, i.item_category, i.minimum_stock_level
-		HAVING available_quantity <= i.minimum_stock_level
-		ORDER BY available_quantity ASC, i.item_name ASC
-		""",
-		values,
-		as_dict=True,
-	)
+		rows = frappe.db.sql(
+			"""
+			SELECT
+				i.name AS item,
+				i.item_name,
+				i.item_category,
+				'All Warehouses' AS warehouse,
+				i.minimum_stock_level,
+				COALESCE(SUM(sb.available_quantity), 0) AS available_quantity
+			FROM `tabItem` i
+			LEFT JOIN `tabStock Balance` sb ON sb.item = i.name
+			WHERE i.is_active = 1
+				AND i.minimum_stock_level > 0
+				AND (%(item_category)s = '' OR i.item_category = %(item_category)s)
+			GROUP BY i.name, i.item_name, i.item_category, i.minimum_stock_level
+			HAVING available_quantity <= i.minimum_stock_level
+			ORDER BY available_quantity ASC, i.item_name ASC
+			""",
+			values,
+			as_dict=True,
+		)
 
 	for row in rows:
 		available = flt(row.available_quantity)
