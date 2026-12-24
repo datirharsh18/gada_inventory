@@ -122,6 +122,26 @@ class StockEntry(Document):
 		self.db_set("applied_rate", rate, update_modified=False)
 		self.db_set("stock_updated", 1, update_modified=False)
 
+	def before_cancel(self):
+		# Check before Frappe changes docstatus to Cancelled so failed cancellations stay Submitted.
+		if not frappe.db.get_value("Stock Entry", self.name, "stock_updated"):
+			return
+
+		if self.entry_type in ("Stock In", "Transfer"):
+			available = flt(
+				frappe.db.get_value(
+					"Stock Balance",
+					{"item": self.item, "warehouse": self.target_warehouse},
+					"available_quantity",
+				)
+			)
+			if available < flt(self.quantity) - 0.000001:
+				frappe.throw(
+					_(
+						"Cannot cancel Stock Entry {0}: insufficient stock for Item {1} in Warehouse {2}. Available: {3}, Required to reverse: {4}."
+					).format(self.name, self.item, self.target_warehouse, available, flt(self.quantity))
+				)
+
 	def on_cancel(self):
 		# Only reverse stock if this entry actually updated stock.
 		was_updated = frappe.db.get_value("Stock Entry", self.name, "stock_updated")
