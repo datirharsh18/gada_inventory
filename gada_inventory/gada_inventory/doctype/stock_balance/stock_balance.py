@@ -71,9 +71,9 @@ def update_stock_balance(item, warehouse, quantity_change, value_change):
 
 	if new_quantity < -0.000001:
 		frappe.throw(
-			_("Insufficient stock for Item {0} in Warehouse {1}. Available: {2}, Requested change: {3}.").format(
-				item, warehouse, flt(balance.available_quantity), flt(quantity_change)
-			)
+			_(
+				"Insufficient stock for Item {0} in Warehouse {1}. Available: {2}, Requested change: {3}."
+			).format(item, warehouse, flt(balance.available_quantity), flt(quantity_change))
 		)
 
 	if abs(new_quantity) < 0.000001:
@@ -85,9 +85,7 @@ def update_stock_balance(item, warehouse, quantity_change, value_change):
 			new_value = 0
 		else:
 			frappe.throw(
-				_("Stock Value cannot become negative for Item {0} in Warehouse {1}.").format(
-					item, warehouse
-				)
+				_("Stock Value cannot become negative for Item {0} in Warehouse {1}.").format(item, warehouse)
 			)
 
 	balance.available_quantity = new_quantity
